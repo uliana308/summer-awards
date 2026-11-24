@@ -4,8 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Лайтстик — SUMMERAWARDS 2027</title>
+  <meta name="description" content="Подключи лайтстик к SUMMERAWARDS 2027. Выбери группу и зажги лето.">
   <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/lightstick.css">
+
+  <!-- Three.js: importmap для модулей -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+    }
+  }
+  </script>
 </head>
 <body>
 
@@ -16,18 +27,83 @@
 
   <main class="page" id="lightstick">
 
-    <!-- ЗАГОТОВКА. Ветка: feature/lightstick. Замените этот блок своей страницей. -->
-    <section class="stub">
-      <span class="label label--accent" data-reveal>04 · Лайтстик</span>
-      <h1 class="h2" data-scramble="1200">Подключение лайтстика</h1>
-      <p class="lead" data-reveal>Выбор группы, большой лайтстик по центру, кнопка «Подключиться» с анимацией и инструкция из 4 шагов.</p>
-      <div data-reveal><a class="btn btn--outline" href="index.html">← На главную</a></div>
+    <!-- ===== HERO / 3D ===== -->
+    <section class="ls-hero" id="ls-hero">
+      <canvas class="ls-hero__grid" id="ls-grid" aria-hidden="true"></canvas>
+      <div class="ls-hero__vignette" aria-hidden="true"></div>
+
+      <!-- HUD -->
+      <div class="ls-hero__hud ls-hero__hud--tr">
+        <span class="label" id="ls-status">Статус: не подключён</span>
+        <span class="label label--pink" id="ls-battery">Battery 100%</span>
+      </div>
+
+      <!-- Левая панель: правила, группы, управление -->
+      <div class="ls-panel" id="ls-panel">
+        
+        <!-- Правила (компактные) -->
+        <div class="ls-rules">
+          <span class="label label--pink">Как это работает</span>
+          <ul class="ls-rule-list">
+            <li><span class="led">01</span> Выбери группу</li>
+            <li><span class="led">02</span> Выбери цвет</li>
+            <li><span class="led">03</span> Нажми «Подключить»</li>
+          </ul>
+        </div>
+
+        <!-- Переключатель групп -->
+        <div class="ls-groups" id="ls-groups" role="group" aria-label="Выбор группы">
+          <button class="ls-group is-active" data-group="bts" aria-pressed="true">BTS</button>
+          <button class="ls-group" data-group="seventeen" aria-pressed="false">SEVENTEEN</button>
+          <button class="ls-group" data-group="skz" aria-pressed="false">STRAY KIDS</button>
+          <button class="ls-group" data-group="blackpink" aria-pressed="false">BLACKPINK</button>
+          <button class="ls-group" data-group="twice" aria-pressed="false">TWICE</button>
+          <button class="ls-group" data-group="aespa" aria-pressed="false">AESPA</button>
+          <button class="ls-group" data-group="newjeans" aria-pressed="false">NEWJEANS</button>
+          <button class="ls-group" data-group="enhypen" aria-pressed="false">ENHYPEN</button>
+        </div>
+
+        <!-- Панель управления -->
+        <div class="ls-bar" id="ls-bar">
+          <div class="ls-bar__cell">
+            <span class="label">Модель</span>
+            <strong class="led" id="ls-model-label" data-scramble="1200">ARMY BOMB</strong>
+          </div>
+          <div class="ls-bar__cell ls-bar__cell--colors">
+            <span class="label">Цвет сигнала</span>
+            <div class="ls-colors" id="ls-colors" role="group" aria-label="Выбор цвета свечения">
+              <button class="ls-color is-active" data-color="#FF2D95" style="--dot:#FF2D95" aria-label="Розовый"></button>
+              <button class="ls-color" data-color="#9D3BFF" style="--dot:#9D3BFF" aria-label="Пурпурный"></button>
+              <button class="ls-color" data-color="#2DE8FF" style="--dot:#2DE8FF" aria-label="Голубой"></button>
+              <button class="ls-color" data-color="#2DFFB0" style="--dot:#2DFFB0" aria-label="Зелёный"></button>
+              <button class="ls-color" data-color="#FFE02D" style="--dot:#FFE02D" aria-label="Жёлтый"></button>
+              <button class="ls-color" data-color="#7FA8FF" style="--dot:#7FA8FF" aria-label="Небесно-голубой"></button>
+              <button class="ls-color" data-color="#FF8A2D" style="--dot:#FF8A2D" aria-label="Оранжевый"></button>
+              <button class="ls-color" data-color="#FF2D3B" style="--dot:#FF2D3B" aria-label="Красный"></button>
+            </div>
+          </div>
+          <button class="ls-bar__cta" id="ls-connect" data-cursor-off>
+            <span class="label" id="ls-connect-hint">Готов к синхронизации</span>
+            <strong id="ls-connect-text"><span data-scramble="1500">Подключить лайтстик</span> <span class="arrow">↗</span></strong>
+          </button>
+        </div>
+      </div><!-- /ls-panel -->
+
+      <!-- Правая колонка: только 3D-сцена -->
+      <div class="ls-main">
+        <div class="ls-stage" id="ls-stage" aria-label="3D-модель лайтстика. Тяни, чтобы вращать.">
+          <div class="ls-glow" id="ls-glow" aria-hidden="true"></div>
+          <div class="ls-caption label">
+            <span>Тяни, чтобы вращать · Крути колёсико, чтобы приближать</span>
+          </div>
+        </div>
+      </div>
     </section>
 
     <footer id="sa-footer"></footer>
   </main>
 
   <script src="js/common.js"></script>
-  <script src="js/lightstick.js"></script>
+  <script type="module" src="js/lightstick.js"></script>
 </body>
 </html>
