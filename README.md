@@ -10,12 +10,23 @@
 
 | ФИО | Страница | Ветка |
 |---|---|---|
-| Полонская Ульяна Викторовна (лид) | Каркас, общие файлы, главная `index.html` | `main`, `feature/home` |
-|Чиркунова Анастасия Андреевна | Расписание `schedule.html` | `feature/schedule` |
-| Лесная Валерия Витальбевна | Лайтстик `lightstick.html` | `feature/lightstick` |
-| _не назначено_ | Билеты `tickets.html` | `feature/tickets` |
+| Полонская Ульяна Викторовна (лид) | Каркас, общие файлы, главная `index.html`, README | `main`, `feature/readme-2026-12-01` |
+| Чиркунова Анастасия Андреевна | Расписание `schedule.html` | `feature/schedule-2026-11-20` |
+| Лесная Валерия Витальевна | Лайтстик `lightstick.html` | `feature/lightstick-2026-11-24` |
+| Чиркунова Анастасия Андреевна | Билеты `tickets.html` | `feature/tickets-2026-11-20` |
 
 Файлы своей страницы: `<страница>.html`, `css/<страница>.css`, `js/<страница>.js`. Чужие файлы не трогаем.
+
+## Названия веток
+
+Формат: `feature/<страница или задача>-ГГГГ-ММ-ДД`, где дата — день создания ветки.
+
+- Только латиница в нижнем регистре, цифры и дефис, без пробелов.
+- `<страница>` совпадает с именем файла страницы: `home`, `schedule`, `tickets`, `lightstick`. Для задач не про страницу — короткое слово по смыслу: `readme`, `common`, `fix-menu`.
+- Дата пишется как год-месяц-день (`2026-11-20`), чтобы ветки сортировались по порядку.
+- Одна ветка — одна страница или одна задача, и на неё один Pull Request. Делаете две страницы — значит две ветки.
+- Примеры: `feature/schedule-2026-11-20`, `feature/tickets-2026-11-20`, `feature/readme-2026-12-01`.
+- Нельзя: `chirkunova/page_schedule` (нет `feature/` и даты), `feature/Schedule` (заглавная буква), `feature/schedule` (нет даты).
 
 ## Стек
 
@@ -119,7 +130,7 @@ assets/img/         картинки (фото групп: assets/img/artists/<i
 ```bash
 git checkout main
 git pull
-git checkout -b feature/schedule      # у каждого своя: feature/schedule, feature/lightstick, feature/tickets
+git checkout -b feature/schedule-2026-11-20   # своя страница и сегодняшняя дата, см. «Названия веток»
 ```
 Проверить, в какой ветке вы сейчас: `git branch` (текущая отмечена `*`).
 
@@ -135,7 +146,7 @@ git commit -m "Расписание: таблица выступлений по 
 
 **4. Отправьте ветку на GitHub:**
 ```bash
-git push -u origin feature/schedule   # первый раз
+git push -u origin feature/schedule-2026-11-20   # первый раз
 git push                              # следующие разы
 ```
 
@@ -146,7 +157,7 @@ git push                              # следующие разы
 **6. Проверка.** Проверяющий открывает вкладку **Files changed**, запускает страницу у себя и пишет комментарии или нажимает **Review changes → Approve**. Чтобы запустить чужую ветку у себя:
 ```bash
 git fetch
-git checkout feature/lightstick
+git checkout feature/lightstick-2026-11-24
 ```
 Автор исправляет замечания в той же ветке и снова делает `commit` и `push`. Pull Request обновится сам.
 
@@ -160,7 +171,7 @@ git add .
 git commit -m "..."      # сначала сохраните свою работу
 git checkout main
 git pull
-git checkout feature/schedule
+git checkout feature/schedule-2026-11-20
 git merge main
 ```
 Если Git пишет **CONFLICT**, значит один и тот же кусок файла поменяли двое. VS Code подсветит конфликт: выберите **Accept Current / Accept Incoming / Accept Both**, сохраните файл, затем выполните `git add .` и `git commit`. Если не уверены, что выбрать, напишите лиду и ничего не удаляйте.
@@ -178,7 +189,7 @@ git merge main
 |---|---|
 | `Permission denied` / `403` при push | Не принято приглашение в репозиторий или вход выполнен не в тот аккаунт |
 | `rejected … fetch first` при push | В ветке на GitHub есть новые коммиты: `git pull`, затем снова `git push` |
-| Случайно работала в `main` | Ещё не коммитили: `git checkout -b feature/<страница>`, и изменения переедут в новую ветку |
+| Случайно работала в `main` | Ещё не коммитили: `git checkout -b feature/<страница>-ГГГГ-ММ-ДД`, и изменения переедут в новую ветку |
 | Меню, шапка и подвал не появились | Проверьте, что подключены `css/common.css` и `js/common.js`, причём `common.js` стоит **до** своего скрипта |
 | Стили не обновились | Ctrl + F5 (обновление без кэша) |
 
