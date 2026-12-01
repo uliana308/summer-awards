@@ -1,4 +1,259 @@
 /* =========================================================
-   Страница «Лайтстик» (lightstick.html) — стили ТОЛЬКО этой страницы.
-   Общие цвета и шрифты берите из переменных common.css: var(--c-pink), var(--f-display) и т.д.
+   SUMMERAWARDS 2027 — страница лайтстика (lightstick.css)
+   Слева панель управления, справа 3D-лайтстик.
    ========================================================= */
+
+:root {
+  --ls-color: #9D3BFF;
+}
+
+/* ---------- HERO ---------- */
+.ls-hero {
+  position: relative;
+  min-height: calc(100vh - var(--top-h));
+  display: grid;
+  grid-template-columns: minmax(340px, 30%) 1fr;
+  overflow: hidden;
+  border-bottom: 1px solid var(--c-line);
+  background:
+    radial-gradient(120% 90% at 70% 10%, rgba(255,45,149,.08), transparent 60%),
+    #000;
+}
+.ls-hero__grid {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  z-index: 0; opacity: .5; pointer-events: none;
+}
+.ls-hero__vignette {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(120% 100% at 65% 40%, transparent 40%, rgba(0,0,0,.85) 100%);
+}
+.ls-hero__hud {
+  position: absolute; top: 22px; z-index: 4;
+  display: flex; flex-direction: column; gap: 6px;
+  pointer-events: none;
+}
+.ls-hero__hud--tr { top: auto; bottom: 14px; right: var(--gutter); text-align: right; align-items: flex-end; }
+
+/* ---------- Левая панель ---------- */
+.ls-panel {
+  grid-column: 1; grid-row: 1;
+  position: relative; z-index: 3;
+  display: flex; flex-direction: column;
+  border-right: 1px solid var(--c-line);
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(8px);
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* Правила (компактные) */
+.ls-rules {
+  padding: 24px 20px;
+  border-bottom: 1px solid var(--c-line);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.ls-rule-list {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.ls-rule-list li {
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--f-display); font-weight: 700; font-size: 14px;
+  text-transform: uppercase; letter-spacing: .05em;
+}
+.ls-rule-list .led {
+  color: var(--c-pink) !important; 
+  font-size: 18px; font-weight: 800;
+  text-shadow: 0 0 10px var(--c-pink);
+  transition: none;
+}
+
+/* Группы */
+.ls-groups {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  border-bottom: 1px solid var(--c-line);
+}
+.ls-group {
+  padding: 16px;
+  font-family: var(--f-display); font-weight: 700; font-size: 12px;
+  letter-spacing: .08em; text-transform: uppercase; text-align: left;
+  color: var(--c-text); opacity: .55;
+  border-bottom: 1px solid var(--c-line);
+  border-right: 1px solid var(--c-line);
+  transition: opacity .25s, background .25s, color .25s;
+}
+.ls-group:nth-child(2n) { border-right: 0; }
+.ls-group:hover { opacity: 1; background: rgba(255,255,255,.05); }
+/* Класс для анимации вспышки при загрузке */
+.ls-group.is-flash {
+  opacity: 1;
+  background: var(--ls-color);
+  color: #000;
+  border-color: var(--ls-color);
+}
+.ls-group.is-active { opacity: 1; background: var(--ls-color); color: #000; border-color: var(--ls-color); }
+
+/* Модель, цвета, подключение */
+.ls-bar { display: flex; flex-direction: column; flex: 1; justify-content: flex-end; }
+.ls-bar__cell {
+  display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  padding: 20px;
+  border-bottom: 1px solid var(--c-line);
+}
+/* Фиксируем высоту, чтобы при переборе букв блок не прыгал */
+.ls-bar__cell strong { 
+  font-size: 26px; 
+  min-height: 1.2em;
+  display: inline-block;
+}
+.ls-bar__cell--colors { gap: 14px; flex: 1; }
+
+.ls-colors { display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; }
+.ls-color {
+  width: 32px; height: 32px;
+  border: 1px solid var(--c-line-strong);
+  background: var(--dot);
+  position: relative;
+  transition: transform .25s var(--ease-out), box-shadow .25s, border-color .25s;
+}
+.ls-color::after {
+  content: ''; position: absolute; inset: 5px;
+  background: #000; opacity: 0; transition: opacity .25s;
+}
+.ls-color:hover { transform: translateY(-2px); }
+.ls-color.is-active {
+  border-color: #fff;
+  box-shadow: 0 0 12px var(--dot), 0 0 24px var(--dot);
+}
+.ls-color:not(.is-active)::after { opacity: .55; }
+
+.ls-bar__cta {
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  padding: 24px;
+  background: var(--c-pink);
+  color: #000;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: background .35s, color .35s;
+  border: none; outline: none;
+}
+.ls-bar__cta::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: var(--c-text);
+  transform: scaleX(0); transform-origin: right;
+  transition: transform .5s var(--ease-io);
+}
+.ls-bar__cta:hover::before { transform: scaleX(1); transform-origin: left; }
+.ls-bar__cta .label { color: rgba(0,0,0,.65); }
+.ls-bar__cta strong {
+  font-family: var(--f-display); font-weight: 900;
+  font-size: clamp(15px, 1.4vw, 20px); text-transform: uppercase;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 1.2em; /* Фикс высоты */
+}
+.ls-bar__cta .arrow { transition: transform .35s var(--ease-out); }
+.ls-bar__cta:hover .arrow { transform: translate(3px, -3px); }
+
+.ls-hero.is-connected .ls-bar__cta {
+  background: #000;
+  color: var(--ls-color);
+  box-shadow: inset 0 0 0 1px var(--ls-color), 0 0 30px rgba(255,255,255,.06);
+}
+.ls-hero.is-connected .ls-bar__cta::before { background: var(--ls-color); }
+.ls-hero.is-connected .ls-bar__cta:hover { color: #000; }
+.ls-hero.is-connected .ls-bar__cta .label { color: var(--ls-color); }
+.ls-hero.is-connected .ls-bar__cta:hover .label { color: rgba(0,0,0,.7); }
+
+/* ---------- Правая колонка: сцена ---------- */
+.ls-main {
+  grid-column: 2; grid-row: 1;
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column;
+  min-width: 0;
+}
+
+.ls-stage {
+  flex: 1 1 auto;
+  position: relative;
+  min-height: 60vh;
+  touch-action: none;
+  overflow: hidden;
+}
+.ls-stage canvas {
+  position: absolute; inset: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  cursor: grab;
+}
+.ls-stage:active canvas { cursor: grabbing; }
+
+/* Ореол свечения */
+.ls-glow {
+  position: absolute;
+  top: 8%; left: 50%;
+  width: min(48vw, 620px);
+  height: min(48vw, 620px);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ls-color) 0%, transparent 62%);
+  opacity: 0;
+  filter: blur(36px);
+  transition: opacity .8s var(--ease-out);
+  pointer-events: none;
+  z-index: -1;
+  mix-blend-mode: screen;
+}
+.ls-hero.is-connected .ls-glow {
+  opacity: .6;
+  animation: ls-pulse 2.6s ease-in-out infinite;
+}
+
+.ls-caption {
+  position: absolute;
+  bottom: 20px; left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 3;
+}
+
+/* ---------- Анимации ---------- */
+@keyframes ls-pulse {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: .6; }
+  50% { transform: translateX(-50%) scale(1.12); opacity: .9; }
+}
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 1100px) {
+  .ls-hero { grid-template-columns: minmax(300px, 36%) 1fr; }
+}
+@media (max-width: 900px) {
+  /* Узкие экраны: лайтстик сверху, панель под ним */
+  .ls-hero { min-height: auto; grid-template-columns: 1fr; display: flex; flex-direction: column; }
+  .ls-hero__hud--tr { display: none; }
+  
+  .ls-main { order: -1; flex: none; }
+  .ls-stage { min-height: 50vh; }
+  
+  .ls-panel { flex: none; border-right: 0; border-top: 1px solid var(--c-line); overflow-y: visible; }
+  .ls-groups { grid-template-columns: repeat(4, 1fr); }
+  .ls-group:nth-child(2n) { border-right: 1px solid var(--c-line); }
+  .ls-group:nth-child(4n) { border-right: 0; }
+  
+  .ls-caption { font-size: 10px; bottom: 10px; }
+}
+@media (max-width: 480px) {
+  .ls-groups { grid-template-columns: repeat(2, 1fr); }
+  .ls-group:nth-child(4n) { border-right: 1px solid var(--c-line); }
+  .ls-group:nth-child(2n) { border-right: 0; }
+  .ls-group { font-size: 11px; padding: 12px 10px; }
+  .ls-bar__cell { padding: 16px; }
+  .ls-bar__cell strong { font-size: 20px; }
+  .ls-color { width: 28px; height: 28px; }
+}
+
+#sa-footer {
+  margin-top: 40px;
+}
